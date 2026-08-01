@@ -1,0 +1,23 @@
+# Node / Vite
+node_modules
+dist
+dist-ssr
+*.local
+
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+
+# Scratch / regeneratable pipeline output (source of truth is app/src/data/)
+tools/out/

@@ -1,0 +1,107 @@
+{
+  "frame": {
+    "color": "#EFE3C4",
+    "widthIn": 1.0
+  },
+  "lattice": {
+    "color": "#EFE3C4",
+    "widthIn": 0.15
+  },
+  "regions": {
+    "sky": {
+      "gradientStops": [
+        {
+          "t": 0.0,
+          "color": "#9070A4"
+        },
+        {
+          "t": 0.2,
+          "color": "#A57EA5"
+        },
+        {
+          "t": 0.4,
+          "color": "#C77880"
+        },
+        {
+          "t": 0.6,
+          "color": "#DE8C5D"
+        },
+        {
+          "t": 0.8,
+          "color": "#E8A05B"
+        },
+        {
+          "t": 1.0,
+          "color": "#E9A45C"
+        }
+      ],
+      "insertColor": "#F7D475",
+      "ditherAmount": 0.08
+    },
+    "far": {
+      "gradientStops": [
+        {
+          "t": 0.0,
+          "color": "#33574F"
+        },
+        {
+          "t": 1.0,
+          "color": "#6A9387"
+        }
+      ],
+      "insertColor": "#5D989E",
+      "ditherAmount": 0.15
+    },
+    "near": {
+      "gradientStops": [
+        {
+          "t": 0.0,
+          "color": "#17322C"
+        },
+        {
+          "t": 1.0,
+          "color": "#668E80"
+        }
+      ],
+      "insertColor": "#5D989E",
+      "ditherAmount": 0.20
+    },
+    "desert": {
+      "gradientStops": [
+        {
+          "t": 0.0,
+          "color": "#8DA080"
+        },
+        {
+          "t": 0.15,
+          "color": "#A7A67D"
+        },
+        {
+          "t": 1.0,
+          "color": "#9A8955"
+        }
+      ],
+      "insertColor": "#AB7449",
+      "ditherAmount": 0.25
+    },
+    "cactus": {
+      "gradientStops": [
+        {
+          "t": 0.0,
+          "color": "#46543F"
+        },
+        {
+          "t": 1.0,
+          "color": "#333F31"
+        }
+      ],
+      "insertColor": "#60AD70",
+      "ditherAmount": 0.15
+    }
+  },
+  "sunGlow": {
+    "color": "#F9DCA8",
+    "intensity": 1.0
+  },
+  "showInserts": true
+}
