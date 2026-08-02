@@ -52,7 +52,57 @@ export function seededRandom(col: number, row: number): number {
   return ((h >>> 0) % 100000) / 100000;
 }
 
-export function ditheredT(baseT: number, col: number, row: number, amount: number): number {
-  const r = seededRandom(col, row) * 2 - 1; // [-1, 1)
-  return Math.max(0, Math.min(1, baseT + r * amount));
+/**
+ * Snaps a continuous [0,1] value to one of `steps` evenly-spaced levels, so
+ * output is built from a small, fixed palette instead of a near-continuous
+ * blend - matching how the original artwork reads as ~15-20 flat colors
+ * rather than a smooth gradient.
+ *
+ * The value still picks a position continuously, but that position is
+ * snapped to the nearer of its two bracketing levels. Snapping alone
+ * produces hard banding at each step boundary, so `ditherAmount` (0-1)
+ * controls how much of the true fractional position between those two
+ * levels is used as the probability of picking the upper one instead of
+ * always rounding: amount=0 always rounds (crisp bands), amount=1 uses the
+ * exact fraction (classic dithering - statistically approximates the smooth
+ * original using only `steps` levels, breaking up the hard edges between
+ * them). The per-cell choice is a deterministic pseudo-random draw, so it's
+ * stable across re-renders instead of flickering.
+ *
+ * Shared by gradient sampling (steppedGradientColor) and the sun-glow blend
+ * amount, which would otherwise reintroduce a near-unique color per cell.
+ */
+export function steppedFraction(
+  value: number,
+  steps: number,
+  ditherAmount: number,
+  col: number,
+  row: number
+): number {
+  const n = Math.max(1, Math.round(steps) || 1);
+  if (n === 1) return 0;
+
+  const vc = Math.max(0, Math.min(1, value));
+  const pos = vc * (n - 1);
+  const lowerIdx = Math.min(n - 2, Math.floor(pos));
+  const frac = pos - lowerIdx;
+
+  const hardChoice = frac >= 0.5 ? 1 : 0;
+  const upperProbability = hardChoice + (frac - hardChoice) * Math.max(0, Math.min(1, ditherAmount));
+  const useUpper = seededRandom(col, row) < upperProbability;
+
+  return (lowerIdx + (useUpper ? 1 : 0)) / (n - 1);
+}
+
+export function steppedGradientColor(
+  stops: GradientStop[],
+  t: number,
+  steps: number,
+  ditherAmount: number,
+  col: number,
+  row: number
+): string {
+  if ((Math.round(steps) || 1) <= 1) return sampleGradient(stops, 0);
+  const levelT = steppedFraction(t, steps, ditherAmount, col, row);
+  return sampleGradient(stops, levelT);
 }

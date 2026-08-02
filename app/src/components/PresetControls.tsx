@@ -25,6 +25,9 @@ export function PresetControls({ params, setParams }: Props) {
 
   const isOriginal = JSON.stringify(params) === JSON.stringify(defaultParams);
   const activeLabel = activeId === null ? "Original" : `Preset ${activeId}`;
+  const activePreset = activeId === null ? null : presets.find((p) => p.id === activeId) ?? null;
+  const activeParams = activePreset ? activePreset.params : defaultParams;
+  const isDirty = JSON.stringify(params) !== JSON.stringify(activeParams);
 
   function selectOriginal() {
     setParams(() => defaultParams);
@@ -51,8 +54,15 @@ export function PresetControls({ params, setParams }: Props) {
     if (activeId === id) setActiveId(null);
   }
 
+  function handleReset() {
+    setParams(() => activeParams);
+  }
+
   return (
     <div className="preset-controls">
+      <button type="button" onClick={handleSave} disabled={isOriginal}>
+        Save Preset
+      </button>
       <div className="preset-dropdown" ref={ref}>
         <button type="button" className="preset-dropdown-toggle" onClick={() => setOpen((o) => !o)}>
           {activeLabel}
@@ -89,8 +99,8 @@ export function PresetControls({ params, setParams }: Props) {
           </div>
         )}
       </div>
-      <button type="button" onClick={handleSave} disabled={isOriginal}>
-        Save Preset
+      <button type="button" onClick={handleReset} disabled={!isDirty}>
+        Reset
       </button>
     </div>
   );

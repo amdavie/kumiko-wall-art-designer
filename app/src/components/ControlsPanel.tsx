@@ -66,26 +66,14 @@ export function ControlsPanel({ params, setParams }: Props) {
           />
           Show kumiko inserts
         </label>
-      </section>
-
-      <section>
-        <h2>Sun glow</h2>
-        <ColorField
-          label="Glow color"
-          value={params.sunGlow.color}
-          onChange={(hex) => setParams((p) => ({ ...p, sunGlow: { ...p.sunGlow, color: hex } }))}
-        />
         <label className="number-field">
-          Intensity ({Math.round(params.sunGlow.intensity * 100)}%)
+          Insert thickness (in)
           <input
-            type="range"
+            type="number"
+            step={0.005}
             min={0}
-            max={1.5}
-            step={0.05}
-            value={params.sunGlow.intensity}
-            onChange={(e) =>
-              setParams((p) => ({ ...p, sunGlow: { ...p.sunGlow, intensity: Number(e.target.value) } }))
-            }
+            value={params.insertThicknessIn}
+            onChange={(e) => setParams((p) => ({ ...p, insertThicknessIn: Number(e.target.value) }))}
           />
         </label>
       </section>
@@ -93,7 +81,13 @@ export function ControlsPanel({ params, setParams }: Props) {
       <section>
         <h2>Regions</h2>
         {REGIONS.map((region) => (
-          <RegionControls key={region} region={region} params={params} onChange={updateRegion} />
+          <RegionControls
+            key={region}
+            region={region}
+            params={params}
+            onChange={updateRegion}
+            setParams={setParams}
+          />
         ))}
       </section>
     </div>

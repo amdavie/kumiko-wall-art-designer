@@ -30,9 +30,11 @@ OUT_PATH = Path(__file__).parent / "out"
 ROW_MIN, ROW_MAX = 0, 37  # split value = first row index classified 'near'; ROW_MAX means "no near in this column"
 
 POINT_CONSTRAINTS = [
-    (6, 25, "near"), (13, 24, "near"), (14, 25, "near"), (15, 25, "near"),
-    (28, 25, "near"), (29, 25, "near"), (35, 26, "near"),
-    (6, 23, "far"), (9, 22, "far"),
+    (12, 25, "far"), (13, 25, "far"), (13, 24, "far"), (14, 24, "far"),
+    (14, 25, "far"), (15, 25, "far"), (15, 24, "far"), (16, 24, "far"),
+    (16, 23, "far"), (17, 23, "far"), (17, 22, "far"), (18, 22, "far"),
+    (18, 21, "far"), (19, 21, "far"), (19, 20, "far"), (20, 20, "far"),
+    (20, 19, "far"), (21, 19, "far"), (21, 18, "far"), (22, 18, "far"),
 ]
 
 def main():

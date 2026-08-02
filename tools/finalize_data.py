@@ -42,11 +42,32 @@ def main():
         clo, chi = region_col_y_bounds.get(key, (float("inf"), float("-inf")))
         region_col_y_bounds[key] = (min(clo, c["cy"]), max(chi, c["cy"]))
 
+    # A short peak (1-2 rows tall in its own column) still gets the gradient's
+    # FULL top-to-bottom sweep squeezed into those few cells, so a 1-row crest
+    # offset between neighboring columns can put them at opposite ends of the
+    # gradient - a sharp, unnatural-looking jump. Smooth each column's (lo,hi)
+    # bounds against its immediate neighbors (only columns that actually have
+    # cells of this region) before using them, so the local gradient scale
+    # changes gradually across the peak instead of snapping column to column.
+    SMOOTH_WINDOW = 2
+    smoothed_col_y_bounds = dict(region_col_y_bounds)
+    for region in PER_COLUMN_REGIONS:
+        cols_present = sorted(col for (r, col) in region_col_y_bounds if r == region)
+        for col in cols_present:
+            los, his = [], []
+            for d in range(-SMOOTH_WINDOW, SMOOTH_WINDOW + 1):
+                key = (region, col + d)
+                if key in region_col_y_bounds:
+                    clo, chi = region_col_y_bounds[key]
+                    los.append(clo)
+                    his.append(chi)
+            smoothed_col_y_bounds[(region, col)] = (sum(los) / len(los), sum(his) / len(his))
+
     cells_out = []
     for c in grid["cells"]:
         verts = [[round(x - CONTENT_ORIGIN_X, 2), round(y - CONTENT_ORIGIN_Y, 2)] for x, y in c["vertices"]]
         if c["region"] in PER_COLUMN_REGIONS:
-            lo, hi = region_col_y_bounds[(c["region"], c["col"])]
+            lo, hi = smoothed_col_y_bounds[(c["region"], c["col"])]
         else:
             lo, hi = region_y_bounds[c["region"]]
         grad_t = 0.0 if hi == lo else (c["cy"] - lo) / (hi - lo)
@@ -90,9 +111,9 @@ def main():
                 {"t": 0.6, "color": "#DE8C5D"},
                 {"t": 0.8, "color": "#E8A05B"},
                 {"t": 1.0, "color": "#E9A45C"},
-            ], "insertColor": "#F7D475", "ditherAmount": 0.08},
-            "far":    {"gradientStops": [{"t": 0.0, "color": "#33574F"}, {"t": 1.0, "color": "#6A9387"}], "insertColor": "#5D989E", "ditherAmount": 0.15},
-            "near":   {"gradientStops": [{"t": 0.0, "color": "#17322C"}, {"t": 1.0, "color": "#668E80"}], "insertColor": "#5D989E", "ditherAmount": 0.20},
+            ], "insertColor": "#F7D475", "colorSteps": 7, "ditherAmount": 1.0},
+            "far":    {"gradientStops": [{"t": 0.0, "color": "#33574F"}, {"t": 1.0, "color": "#6A9387"}], "insertColor": "#5D989E", "colorSteps": 3, "ditherAmount": 1.0},
+            "near":   {"gradientStops": [{"t": 0.0, "color": "#17322C"}, {"t": 1.0, "color": "#4F786C"}], "insertColor": "#777E71", "colorSteps": 3, "ditherAmount": 1.0},
             # desert has a teal-tinted seam where it meets the mountains
             # (palette.md: "teal tint #5E8C7E at the seam, fading forward"),
             # sampled from the real extracted top-of-desert cells.
@@ -100,11 +121,12 @@ def main():
                 {"t": 0.0, "color": "#8DA080"},
                 {"t": 0.15, "color": "#A7A67D"},
                 {"t": 1.0, "color": "#9A8955"},
-            ], "insertColor": "#AB7449", "ditherAmount": 0.25},
-            "cactus": {"gradientStops": [{"t": 0.0, "color": "#46543F"}, {"t": 1.0, "color": "#333F31"}], "insertColor": "#60AD70", "ditherAmount": 0.15},
+            ], "insertColor": "#AB7449", "colorSteps": 3, "ditherAmount": 1.0, "accentInsertColor": "#C06443"},
+            "cactus": {"gradientStops": [{"t": 0.0, "color": "#46543F"}, {"t": 1.0, "color": "#333F31"}], "insertColor": "#7F865B", "colorSteps": 2, "ditherAmount": 1.0},
         },
-        "sunGlow": {"color": "#F9DCA8", "intensity": 1.0},
+        "sunGlow": {"color": "#F9DCA8", "intensity": 1.0, "steps": 5},
         "showInserts": True,
+        "insertThicknessIn": 0.075,
     }
     (OUT_PATH / "default-palette.json").write_text(json.dumps(default_palette, indent=2), encoding="utf-8")
     print("wrote default-palette.json")

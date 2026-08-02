@@ -120,6 +120,21 @@ section {
   color: var(--text-h);
 }
 
+.region-separator {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 10px 0;
+}
+
+.region-subsection-title {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-h);
+  opacity: 0.7;
+  margin: 0 0 8px;
+}
+
 .color-field {
   position: relative;
   display: flex;
@@ -245,6 +260,7 @@ section {
   align-items: center;
   gap: 8px;
   font-size: 13px;
+  margin-bottom: 16px;
 }
 
 .preset-controls {
@@ -332,7 +348,8 @@ section {
 }
 
 .export-panel button,
-.app-header button {
+.app-header button,
+.import-file-label {
   padding: 8px 12px;
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -343,11 +360,37 @@ section {
 }
 
 .export-panel button:hover,
-.app-header button:hover {
+.app-header button:hover,
+.import-file-label:hover {
   border-color: var(--accent);
 }
 
 .export-panel button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.import-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.import-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+.import-file-label {
+  display: block;
+  text-align: center;
+}
+
+.import-error {
+  margin: 0;
+  font-size: 12px;
+  color: #c0524a;
 }

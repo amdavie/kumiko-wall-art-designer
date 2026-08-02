@@ -15,11 +15,15 @@ export const KumikoArt = forwardRef<SVGSVGElement, Props>(function KumikoArt(
 ) {
   const frameW = inchesToUnits(params.frame.widthIn);
   const latticeW = inchesToUnits(params.lattice.widthIn);
+  const insertThicknessW = inchesToUnits(params.insertThicknessIn);
   const { contentWidth, contentHeight } = grid.meta;
   const totalWidth = contentWidth + 2 * frameW;
   const totalHeight = contentHeight + 2 * frameW;
 
-  const baseFillPolys = useMemo(() => computeBaseFillPolys(params), [params.regions]);
+  const baseFillPolys = useMemo(
+    () => computeBaseFillPolys(params),
+    [params.regions, params.sunGlow]
+  );
   const insertPolys = useMemo(
     () => (params.showInserts ? computeInsertPolys(params) : []),
     [params.regions, params.showInserts]
@@ -45,7 +49,7 @@ export const KumikoArt = forwardRef<SVGSVGElement, Props>(function KumikoArt(
           </g>
           <g strokeLinejoin="round">
             {insertPolys.map((p) => (
-              <polygon key={p.key} points={p.points} fill={p.fill} stroke={p.fill} strokeWidth={latticeW * 0.5} />
+              <polygon key={p.key} points={p.points} fill={p.fill} stroke={p.fill} strokeWidth={insertThicknessW} />
             ))}
           </g>
           <g fill="none" stroke={params.lattice.color} strokeWidth={latticeW} strokeLinejoin="round">

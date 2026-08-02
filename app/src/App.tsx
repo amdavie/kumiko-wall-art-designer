@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { KumikoArt } from "./render/KumikoArt";
 import { ControlsPanel } from "./components/ControlsPanel";
 import { ExportPanel } from "./components/ExportPanel";
+import { ImportPanel } from "./components/ImportPanel";
 import { PresetControls } from "./components/PresetControls";
 import { defaultParams } from "./defaultParams";
 import type { DesignParams } from "./types";
@@ -21,6 +22,7 @@ function App() {
         <aside className="sidebar">
           <ControlsPanel params={params} setParams={setParams} />
           <ExportPanel params={params} />
+          <ImportPanel setParams={setParams} />
         </aside>
         <main className="preview-pane">
           <KumikoArt ref={svgRef} params={params} />

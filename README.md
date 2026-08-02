@@ -20,7 +20,7 @@ Then open the printed `http://localhost:5173` URL.
 - Per-region gradient colors (2 stops for far/near/desert/cactus; sky uses 6
   fixed stops to capture its violet→lavender→rose→coral→amber→gold sweep)
 - Per-region kumiko insert color (5 regions) — restricted to real Polymaker
-  Panchroma filament colors (Matte / PLA / Starlight, from
+  Panchroma filament colors (Matte / PLA / Silk, from
   `src/data/filament-colors.json`), grouped by product line in the picker,
   since these get 3D-printed. The gradient/frame/lattice fields stay free-form
   since those are painted, not printed.

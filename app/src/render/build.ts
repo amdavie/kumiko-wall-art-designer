@@ -1,5 +1,5 @@
-import type { DesignParams, GridData, KumikoPatternsData, KumikoPlacementsData, Region } from "../types";
-import { sampleGradient, blendColor, ditheredT } from "./color";
+import type { Cell, DesignParams, GridData, KumikoPatternsData, KumikoPlacementsData, Region } from "../types";
+import { blendColor, steppedGradientColor, steppedFraction } from "./color";
 import { orderVertices, localToWorld, cellPointsAttr, cellCentroid, SUN_CENTER, SUN_RADIUS } from "./geometry";
 
 import gridData from "../data/grid.json";
@@ -20,23 +20,30 @@ export interface Poly {
   fill: string;
 }
 
+export function computeCellFill(params: DesignParams, cell: Cell): string {
+  const rp = params.regions[cell.region];
+  let fill = steppedGradientColor(rp.gradientStops, cell.gradT, rp.colorSteps, rp.ditherAmount, cell.col, cell.row);
+
+  if (cell.region === "sky" && params.sunGlow.intensity > 0) {
+    const [cx, cy] = cellCentroid(cell);
+    const [sx, sy] = SUN_CENTER;
+    const dist = Math.hypot(cx - sx, cy - sy);
+    const falloff = Math.max(0, 1 - dist / SUN_RADIUS);
+    const amount = Math.min(1, falloff * params.sunGlow.intensity);
+    if (amount > 0) {
+      const steppedAmount = steppedFraction(amount, params.sunGlow.steps, rp.ditherAmount, cell.col, cell.row + 10000);
+      if (steppedAmount > 0) fill = blendColor(fill, params.sunGlow.color, steppedAmount);
+    }
+  }
+
+  return fill;
+}
+
 export function computeBaseFillPolys(params: DesignParams, regionFilter?: Region): Poly[] {
   const out: Poly[] = [];
   for (const cell of grid.cells) {
     if (regionFilter && cell.region !== regionFilter) continue;
-    const rp = params.regions[cell.region];
-    const t = ditheredT(cell.gradT, cell.col, cell.row, rp.ditherAmount);
-    let fill = sampleGradient(rp.gradientStops, t);
-
-    if (cell.region === "sky" && params.sunGlow.intensity > 0) {
-      const [cx, cy] = cellCentroid(cell);
-      const [sx, sy] = SUN_CENTER;
-      const dist = Math.hypot(cx - sx, cy - sy);
-      const falloff = Math.max(0, 1 - dist / SUN_RADIUS);
-      const amount = Math.min(1, falloff * params.sunGlow.intensity);
-      if (amount > 0) fill = blendColor(fill, params.sunGlow.color, amount);
-    }
-
+    const fill = computeCellFill(params, cell);
     out.push({ key: `${cell.col}:${cell.row}`, points: cellPointsAttr(cell), fill });
   }
   return out;
@@ -50,7 +57,8 @@ export function computeInsertPolys(params: DesignParams, regionFilter?: Region):
     const pattern = patternsById.get(pl.patternId);
     if (!cell || !pattern) continue;
     const ordered = orderVertices(cell.vertices, pl.orientation);
-    const fill = params.regions[pl.region].insertColor;
+    const rp = params.regions[pl.region];
+    const fill = pl.accent && rp.accentInsertColor ? rp.accentInsertColor : rp.insertColor;
     pattern.pieces.forEach((piece, i) => {
       const pts = piece.map((p) => localToWorld(p, ordered));
       const pointsAttr = pts.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(" ");

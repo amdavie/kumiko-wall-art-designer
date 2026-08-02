@@ -14,6 +14,10 @@ export function downloadSvg(filename: string, svgString: string) {
   downloadText(filename, svgString, "image/svg+xml");
 }
 
+export function downloadJson(filename: string, data: unknown) {
+  downloadText(filename, JSON.stringify(data, null, 2), "application/json");
+}
+
 /** Rasterize an SVG string to a PNG and trigger a download. `scale` multiplies the SVG's own viewBox units into output pixels. */
 export function downloadPng(filename: string, svgString: string, scale: number): Promise<void> {
   return new Promise((resolve, reject) => {

@@ -36,7 +36,8 @@
         }
       ],
       "insertColor": "#F7D475",
-      "ditherAmount": 0.08
+      "colorSteps": 7,
+      "ditherAmount": 1.0
     },
     "far": {
       "gradientStops": [
@@ -50,7 +51,8 @@
         }
       ],
       "insertColor": "#5D989E",
-      "ditherAmount": 0.15
+      "colorSteps": 3,
+      "ditherAmount": 1.0
     },
     "near": {
       "gradientStops": [
@@ -60,11 +62,12 @@
         },
         {
           "t": 1.0,
-          "color": "#668E80"
+          "color": "#4F786C"
         }
       ],
-      "insertColor": "#5D989E",
-      "ditherAmount": 0.20
+      "insertColor": "#777E71",
+      "colorSteps": 3,
+      "ditherAmount": 1.0
     },
     "desert": {
       "gradientStops": [
@@ -82,7 +85,9 @@
         }
       ],
       "insertColor": "#AB7449",
-      "ditherAmount": 0.25
+      "colorSteps": 3,
+      "ditherAmount": 1.0,
+      "accentInsertColor": "#C06443"
     },
     "cactus": {
       "gradientStops": [
@@ -95,13 +100,16 @@
           "color": "#333F31"
         }
       ],
-      "insertColor": "#60AD70",
-      "ditherAmount": 0.15
+      "insertColor": "#7F865B",
+      "colorSteps": 2,
+      "ditherAmount": 1.0
     }
   },
   "sunGlow": {
     "color": "#F9DCA8",
-    "intensity": 1.0
+    "intensity": 1.0,
+    "steps": 5
   },
-  "showInserts": true
+  "showInserts": true,
+  "insertThicknessIn": 0.075
 }
